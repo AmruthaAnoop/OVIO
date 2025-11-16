@@ -62,61 +62,68 @@ class _OnBoardingViewState extends State<OnBoardingView> {
           PageView.builder(
               controller: controller,
               itemCount: pageArr.length,
+              physics: const BouncingScrollPhysics(),
               itemBuilder: (context, index) {
                 var pObj = pageArr[index] as Map? ?? {};
-                return OnBoardingPage(pObj: pObj);
+                var isActive = index == selectPage;
+                return OnBoardingPage(pObj: pObj, isActive: isActive);
               }),
-          SizedBox(
-            width: 120,
-            height: 120,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 70,
-                  height: 70,
-                  child: CircularProgressIndicator(
-                    color: TColor.primaryColor1,
-                    value: (selectPage + 1) / 4,
-                    strokeWidth: 2,
-                  ),
-                ),
-                Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                      color: TColor.primaryColor1,
-                      borderRadius: BorderRadius.circular(35)),
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.navigate_next,
-                      color: TColor.white,
+          // place the progress + next button inside SafeArea so it doesn't overlap
+          SafeArea(
+            bottom: true,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16.0, bottom: 16.0),
+              child: SizedBox(
+                width: 120,
+                height: 120,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 70,
+                      height: 70,
+                      child: CircularProgressIndicator(
+                        color: TColor.primaryColor1,
+                        value: (selectPage + 1) / pageArr.length,
+                        strokeWidth: 2,
+                      ),
                     ),
-                    onPressed: () {
-                      if (selectPage < 3) {
-                        selectPage = selectPage + 1;
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                          color: TColor.primaryColor1,
+                          borderRadius: BorderRadius.circular(35)),
+                      child: IconButton(
+                        splashRadius: 26,
+                        splashColor: Colors.white.withOpacity(0.14),
+                        highlightColor: Colors.white.withOpacity(0.08),
+                        hoverColor: Colors.white.withOpacity(0.04),
+                        icon: Icon(
+                          Icons.navigate_next,
+                          color: TColor.white,
+                        ),
+                        onPressed: () {
+                          if (selectPage < pageArr.length - 1) {
+                            selectPage = selectPage + 1;
 
-                        controller.animateToPage(selectPage,
-                            duration: const Duration(milliseconds: 600),
-                            curve: Curves.bounceInOut);
+                            controller.animateToPage(selectPage,
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeInOut);
 
-                        // controller.jumpToPage(selectPage);
-
-                        setState(() {});
-                      } else {
-                        // Open Welcome Screen
-                        Text("Open Welcome Screen");
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => const SignUpView()));
-                      }
-                    },
-                  ),
+                            setState(() {});
+                          } else {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const SignUpView()));
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           )
         ],

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+import 'package:healthcare/services/period_storage_service.dart';
 
 void main() {
   runApp(const MaterialApp(
@@ -306,9 +309,11 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
   late DateTime _focusedDay;
   DateTime? _selectedDay;
   final Set<DateTime> _markedDates = {};
-  final PageController _pageController = PageController();
+  final PageController _pageController = PageController(initialPage: 1);
   final List<DateTime> _monthPages = [];
-  int _currentPage = 0;
+  int _currentPage = 1;
+  final PeriodStorageService _storageService = PeriodStorageService();
+  bool _isLoadingMore = false;
 
   @override
   void initState() {
@@ -317,19 +322,47 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
     _focusedDay = now;
     _selectedDay = now;
     _initializeMonthPages();
+    _loadSavedDates();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSavedDates() async {
+    try {
+      final savedDates = await _storageService.loadPeriodDates();
+      if (mounted) {
+        setState(() {
+          _markedDates.clear();
+          _markedDates.addAll(savedDates);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error loading saved dates')),
+        );
+      }
+    }
   }
 
   void _initializeMonthPages() {
     final now = DateTime.now();
+    _monthPages.clear();
     _monthPages.addAll([
       DateTime(now.year, now.month - 1, 1),
       DateTime(now.year, now.month, 1),
       DateTime(now.year, now.month + 1, 1),
     ]);
-    _currentPage = 1;
   }
 
-  void _loadMoreMonths(bool loadPrevious) {
+  Future<void> _loadMoreMonths(bool loadPrevious) async {
+    if (_isLoadingMore) return;
+    _isLoadingMore = true;
+
     setState(() {
       if (loadPrevious) {
         final firstMonth = _monthPages.first;
@@ -341,6 +374,37 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
         _monthPages.add(DateTime(lastMonth.year, lastMonth.month + 1, 1));
       }
     });
+
+    _isLoadingMore = false;
+  }
+
+  Future<void> _showStoredDates() async {
+    try {
+      final datesString = await _storageService.getDatesAsString();
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Recorded Period Dates'),
+          content: SingleChildScrollView(
+            child: Text(datesString),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error loading dates')),
+        );
+      }
+    }
   }
 
   @override
@@ -354,8 +418,14 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
         elevation: 0,
         actions: [
           IconButton(
+            icon: const Icon(Icons.list),
+            onPressed: _showStoredDates,
+            tooltip: 'View recorded dates',
+          ),
+          IconButton(
             icon: const Icon(Icons.save),
-            onPressed: () {
+            onPressed: () async {
+              await _storageService.savePeriodDates(_markedDates);
               Navigator.pop(context, _markedDates);
             },
           ),
@@ -368,12 +438,10 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
               onNotification: (notification) {
                 if (notification is ScrollEndNotification) {
                   final page = _pageController.page?.round() ?? _currentPage;
-                  if (page <= 1) {
+                  if (page <= 1 && !_isLoadingMore) {
                     _loadMoreMonths(true);
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _pageController.jumpToPage(page + 1);
-                    });
-                  } else if (page >= _monthPages.length - 2) {
+                  } else if (page >= _monthPages.length - 2 &&
+                      !_isLoadingMore) {
                     _loadMoreMonths(false);
                   }
                   _currentPage = page;
@@ -493,7 +561,8 @@ class _PeriodCalendarScreenState extends State<PeriodCalendarScreen> {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    await _storageService.savePeriodDates(_markedDates);
                     Navigator.pop(context, _markedDates);
                   },
                   style: ElevatedButton.styleFrom(

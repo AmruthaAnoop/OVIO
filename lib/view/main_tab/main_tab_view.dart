@@ -20,7 +20,25 @@ class _MainTabViewState extends State<MainTabView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: TColor.white,
-      body: PageStorage(bucket: pageBucket, child: currentTab),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.0, 0.05),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          );
+        },
+        child: PageStorage(
+            bucket: pageBucket,
+            child: currentTab,
+            key: ValueKey<int>(selectTab)),
+      ),
       bottomNavigationBar: BottomAppBar(
           child: Container(
         decoration: BoxDecoration(color: TColor.white, boxShadow: const [

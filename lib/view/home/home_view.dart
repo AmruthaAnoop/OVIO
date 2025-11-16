@@ -118,7 +118,8 @@ class BMIContainer extends StatelessWidget {
                   child: PieChart(
                     PieChartData(
                       pieTouchData: PieTouchData(
-                        touchCallback: (FlTouchEvent event, pieTouchResponse) {},
+                        touchCallback:
+                            (FlTouchEvent event, pieTouchResponse) {},
                       ),
                       startDegreeOffset: 250,
                       borderData: FlBorderData(show: false),
@@ -177,12 +178,12 @@ class WaterIntakeContainer extends StatelessWidget {
   final Size media;
   final List waterArr;
 
-  const WaterIntakeContainer({super.key, required this.media, required this.waterArr});
+  const WaterIntakeContainer(
+      {super.key, required this.media, required this.waterArr});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: media.width * 0.95,
       padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 20),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -193,20 +194,24 @@ class WaterIntakeContainer extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SimpleAnimationProgressBar(
-            height: media.width * 0.85,
-            width: media.width * 0.07,
-            backgroundColor: Colors.grey.shade100,
-            foregrondColor: Colors.purple,
-            ratio: 0.5,
-            direction: Axis.vertical,
-            curve: Curves.fastLinearToSlowEaseIn,
-            duration: const Duration(seconds: 3),
-            borderRadius: BorderRadius.circular(15),
-            gradientColor: LinearGradient(
-              colors: TColor.primaryG,
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
+          SizedBox(
+            width: media.width * 0.08,
+            height: media.height * 0.45,
+            child: SimpleAnimationProgressBar(
+              height: media.height * 0.45,
+              width: media.width * 0.07,
+              backgroundColor: Colors.grey.shade100,
+              foregroundColor: Colors.purple,
+              ratio: 0.5,
+              direction: Axis.vertical,
+              curve: Curves.fastLinearToSlowEaseIn,
+              duration: const Duration(seconds: 3),
+              borderRadius: BorderRadius.circular(15),
+              gradientColor: LinearGradient(
+                colors: TColor.primaryG,
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -229,7 +234,8 @@ class WaterIntakeContainer extends StatelessWidget {
                       colors: TColor.primaryG,
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
-                    ).createShader(Rect.fromLTRB(0, 0, bounds.width, bounds.height));
+                    ).createShader(
+                        Rect.fromLTRB(0, 0, bounds.width, bounds.height));
                   },
                   child: Text(
                     "4 Liters",
@@ -296,7 +302,8 @@ class WaterIntakeContainer extends StatelessWidget {
                                   colors: TColor.secondaryG,
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
-                                ).createShader(Rect.fromLTRB(0, 0, bounds.width, bounds.height));
+                                ).createShader(Rect.fromLTRB(
+                                    0, 0, bounds.width, bounds.height));
                               },
                               child: Text(
                                 wObj["subtitle"].toString(),
@@ -369,7 +376,6 @@ class SleepContainer extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          
         ],
       ),
     );
